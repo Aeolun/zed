@@ -1,3 +1,4 @@
+use anyhow::Context as _;
 use etagere::BucketedAtlasAllocator;
 use parking_lot::Mutex;
 use windows::Win32::Graphics::{
@@ -92,7 +93,9 @@ impl PlatformAtlas for DirectXAtlas {
         let mut lock = self.0.lock();
         if let Some(tile) = lock.get_or_insert_with(key.clone(), &mut || Ok(None))? {
             if tile.bounds.size == size {
-                lock.backend.texture(tile.texture_id).context("atlas texture is missing")?
+                lock.backend
+                    .texture(tile.texture_id)
+                    .context("atlas texture is missing")?
                     .upload(&lock.backend.device_context, tile.bounds, bytes);
                 return Ok(Some(tile));
             }
